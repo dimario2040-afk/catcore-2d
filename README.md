@@ -12,8 +12,11 @@ npx serve .
 
 Push to `main`. GitHub Pages publishes the repository root to:
 
-- https://catcore.admatic.pro/
 - https://dimario2040-afk.github.io/catcore-2d/
+
+`catcore.admatic.pro` is still served by Netlify while GitHub Pages
+provisions a custom-domain certificate. The custom domain can be attached in
+the repository's Pages settings once HTTPS is ready.
 
 ## Structure
 
