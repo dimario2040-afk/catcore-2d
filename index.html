@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<meta name="theme-color" content="#0b120f" />
+<meta property="og:title" content="CAT CORE 2D — FERAL BODY CAM" />
+<meta property="og:description" content="Кот Барсик сбежал из дурки. 7 больших карт со стенами, проходами и препятствиями, миссии с метками, 8 волн, 10 ролей врагов, Rage, комбо и VHS. Прототип на 5 минут и кампания с эвакуацией." />
+<meta property="og:image" content="art/warehouse.png" />
+<meta property="og:type" content="website" />
+<link rel="icon" type="image/png" href="favicon.png" />
+<title>CAT CORE 2D — FERAL BODY CAM</title>
+<link rel="stylesheet" href="style.css?v=20261212-maps" />
+</head>
+<body>
+<main class="game-shell" id="app">
+  <canvas id="game" aria-label="Cat Core 2D game"></canvas>
+
+  <div class="fx-layer" aria-hidden="true">
+    <div class="fx-vignette"></div>
+    <div class="fx-tunnel" id="tunnel"></div>
+    <div class="fx-scan"></div>
+    <div class="fx-noise"></div>
+    <div class="fx-track"></div>
+    <div class="fx-rage" id="rageTint"></div>
+    <div class="fx-flash" id="flash"></div>
+  </div>
+
+  <section class="title-screen" id="titleScreen">
+    <div class="title-top">
+      <span>ЗАПИСЬ №047 · ОШЕЙНИКОВАЯ КАМЕРА</span>
+      <span class="title-top-mid">VHS · FERAL BODY CAM</span>
+      <button id="titleMute" class="mute-button" type="button">ЗВУК: ВКЛ</button>
+    </div>
+    <div class="title-main">
+      <span class="sticker sticker-vhs">ЗАПРЕЩЁННАЯ ИГРА</span>
+      <div class="title-mark">
+        <p class="eyebrow">ПРОТОТИП · 2D · ОДНА АРЕНА · ПЯТЬ МИНУТ</p>
+        <h1>CAT<span>CORE</span></h1>
+        <p class="title-tag">Склад ваш. Корм закончился. Война началась.</p>
+      </div>
+      <div class="title-actions">
+        <button id="btnPrototype" class="main-button" type="button">ПРОТОТИП <b>5:00</b></button>
+        <button id="btnCampaign" class="main-button ghost" type="button">КАМПАНИЯ <b>7 КАРТ</b></button>
+      </div>
+      <div class="title-secondary">
+        <button id="btnLore" class="link-button" type="button">ЛОР</button>
+        <span>·</span>
+        <button id="btnHome" class="link-button" type="button">ДОМ</button>
+        <span>·</span>
+        <button id="btnHelp" class="link-button" type="button">УПРАВЛЕНИЕ</button>
+        <span>·</span>
+        <span id="bestLine">ЛУЧШИЙ ЗАБЕГ: —</span>
+      </div>
+      <p class="title-note">WASD — бег · ЛКМ — когти · ПКМ — тяжёлый · SPACE — рывок · Q — вой · B — прикоп · E — взаимодействие · F — фонарь · TAB — сумка · P — пауза</p>
+      <div class="feature-strip">
+        <span><b>×16</b> ПЛОЩАДЬ · МИССИЯ</span>
+        <span><b>10</b> РОЛЕЙ ВРАГОВ</span>
+        <span><b>7</b> КАРТ · ТУМАН ВОЙНЫ</span>
+        <span><b>VHS</b> RAGE · КОМБО · БОСС</span>
+      </div>
+    </div>
+    <div class="map-strip-wrap">
+      <div class="map-strip-head"><span>БЫСТРЫЙ СТАРТ · ВЫБЕРИ СЕКТОР</span><span class="acid">КАМПАНИЯ · БОЛЬШИЕ КАРТЫ · МИССИИ</span></div>
+      <div class="map-strip" id="mapStrip"></div>
+    </div>
+    <div class="title-footer">
+      <span>CATCORE // 2D // BUILD FERAL</span>
+      <span class="glitch-text" id="titleGlitch">МЯУ-МЯУ-МЯУ</span>
+      <span>MUSIC: KEVIN MACLEOD · CC BY 4.0</span>
+      <span>НЕ ДЛЯ ДЕТЕЙ · VHS</span>
+    </div>
+    <span class="sticker sticker-left">НЕ КОРМИТЬ</span>
+    <span class="sticker sticker-right">9 ЖИЗНЕЙ</span>
+  </section>
+
+  <section class="hud hidden" id="hud">
+    <header class="hud-top">
+      <div class="brand-mini">CAT<span>CORE</span><small id="hudMode">2D</small></div>
+      <div class="clock"><span id="clock">00:00</span><small id="clockLabel">СМЕНА</small></div>
+      <div class="objective" id="objective">ПРОТОТИП · МИНУТА 1/5</div>
+      <div class="wave-label" id="waveLabel">ТИШИНА ПЕРЕД БОЕМ</div>
+      <div class="kill-count"><strong id="kills">000</strong><span>ОТБИЛИ</span></div>
+    </header>
+
+    <div class="bars">
+      <div class="bar-row health-row"><span>♥</span><div class="bar"><i id="healthGhost"></i><i id="healthFill"></i></div><b id="healthText">100</b></div>
+      <div class="bar-row xp-row"><span>✦</span><div class="bar"><i id="xpFill"></i></div><b id="levelText">УР. 1</b></div>
+      <div class="bar-row rage-row"><span>☠</span><div class="bar rage"><i id="rageFill"></i></div><b id="rageText">CALM</b></div>
+      <div class="bar-row battery-row"><span>◉</span><div class="bar battery"><i id="batteryFill"></i></div><b id="batteryText">100</b></div>
+    </div>
+    <div class="pack-badge hidden" id="packBadge">СУМКА <b>0</b> · E</div>
+    <div class="status-chips" id="statusChips"></div>
+
+    <aside class="radar-wrap">
+      <canvas id="radar" width="180" height="180"></canvas>
+      <div class="radar-label">НЕЙРО-РАДАР <span id="radarRange">R 450</span></div>
+    </aside>
+
+    <div class="boss-bar hidden" id="bossBar">
+      <div class="boss-kicker">БОСС · СИГНАЛ ЗАШКАЛИВАЕТ</div>
+      <div class="boss-track"><i id="bossFill"></i></div>
+      <div class="boss-name" id="bossName"></div>
+    </div>
+
+    <div class="combo-wrap" id="comboWrap">
+      <div class="combo-top"><span class="combo-mult" id="comboMult">x1.0</span><span class="combo-name" id="comboName">КОМБО</span></div>
+      <div class="combo-bar"><i id="comboFill"></i></div>
+      <div class="combo-hint" id="comboHint">ДЕРЖИ КОМБО</div>
+    </div>
+
+    <div class="feed" id="feed"></div>
+
+    <div class="prompt hidden" id="prompt">
+      <span id="promptKey">E</span><b id="promptText"></b>
+      <i id="promptProgress"></i>
+    </div>
+
+    <div class="abilities" id="abilities">
+      <button class="ability attack-btn" data-action="light" type="button"><span class="key">ЛКМ</span><b>КОГТИ</b><i id="cdLight"></i></button>
+      <button class="ability" data-action="heavy" type="button"><span class="key">ПКМ</span><b>ТЯЖЁЛЫЙ</b><i id="cdHeavy"></i></button>
+      <button class="ability" data-action="dash" type="button"><span class="key">SPC</span><b>РЫВОК</b><i id="cdDash"></i></button>
+      <button class="ability" data-action="howl" type="button"><span class="key">Q</span><b>ВОЙ</b><i id="cdHowl"></i></button>
+      <button class="ability" data-action="burrow" type="button"><span class="key">B</span><b>ПРИКОП</b><i id="cdBurrow"></i></button>
+      <button class="ability" data-action="groom" type="button"><span class="key">R</span><b>ЛИЗАТЬ</b><i id="cdGroom"></i></button>
+      <button class="ability" data-action="flash" type="button"><span class="key">F</span><b>ФОНАРЬ</b><i id="cdFlash"></i></button>
+      <button class="ability" data-action="bag" type="button"><span class="key">TAB</span><b>СУМКА</b><i id="cdBag"></i></button>
+    </div>
+
+    <div class="mutation-bar" id="mutationBar"></div>
+    <div class="sticker hud-sticker" id="hudSticker">VHS / 047</div>
+    <button class="hud-map-btn" id="hudMapBtn" type="button">КАРТА <b>V</b></button>
+    <div class="touch-hint" id="touchHint">ЛЕВАЯ ПОЛОВИНА — ДЖОЙСТИК · ПРАВАЯ — АТАКА</div>
+  </section>
+
+  <section class="screen map-screen hidden" id="mapScreen">
+    <div class="map-screen-head">
+      <span class="eyebrow">VHS · КАРТА ОБЪЕКТА</span>
+      <button class="main-button ghost map-close" id="mapClose" type="button">ЗАКРЫТЬ <b>V</b></button>
+    </div>
+    <canvas id="mapCanvas" width="1200" height="800"></canvas>
+  </section>
+
+  <section class="screen lore-screen hidden" id="loreScreen">
+    <div class="screen-head">
+      <span class="eyebrow">АРХИВ ОШЕЙНИКА · 1997—2026</span>
+      <h2>ПОБЕГ ИЗ <em>ДУРКИ</em></h2>
+      <p>Шесть секторов, один кот, одна запрещённая запись.</p>
+    </div>
+    <div class="lore-grid" id="loreGrid"></div>
+    <div class="screen-actions"><button class="main-button" id="loreClose" type="button">НАЗАД <b>←</b></button></div>
+  </section>
+
+  <section class="screen home-screen hidden" id="homeScreen">
+    <div class="screen-head">
+      <span class="eyebrow">МЕЖСМЕННЫЙ ПРИВАЛ</span>
+      <h2>ДОМ <em>БАРСИКА</em></h2>
+      <p class="fish-line">РЫБКИ: <b id="fishBalance">0</b> · забегов: <span id="runCount">0</span> · убийств: <span id="killTotal">0</span></p>
+    </div>
+    <div class="home-grid">
+      <div class="home-panel">
+        <h3>ПОСТОЯННЫЕ МУТАЦИИ</h3>
+        <div id="upgradeListHome" class="upgrade-list-home"></div>
+      </div>
+      <div class="home-panel">
+        <h3>РЕКОРДЫ</h3>
+        <div id="recordList" class="record-list"></div>
+        <h3 class="ach-head">АЧИВКИ <span id="achCount">0/15</span></h3>
+        <div id="achList" class="ach-list"></div>
+      </div>
+    </div>
+    <div class="screen-actions"><button class="main-button" id="homeClose" type="button">НАЗАД <b>←</b></button></div>
+  </section>
+
+  <section class="screen help-screen hidden" id="helpScreen">
+    <div class="screen-head">
+      <span class="eyebrow">ПАМЯТКА ОПЕРАТОРА</span>
+      <h2>КАК <em>ИГРАТЬ</em></h2>
+    </div>
+    <div class="help-grid">
+      <div><b>WASD / стрелки</b><span>бег по арене</span></div>
+      <div><b>ЛКМ</b><span>когти, комбо; держи для серии</span></div>
+      <div><b>ПКМ</b><span>тяжёлый удар + выпад</span></div>
+      <div><b>SPACE</b><span>рывок, неуязвимость</span></div>
+      <div><b>Q</b><span>«Кровавый вой» — стун и урон по площади</span></div>
+      <div><b>B</b><span>прикоп: 2.4 сек под землёй, реген</span></div>
+      <div><b>R</b><span>лизать раны (+25 HP)</span></div>
+      <div><b>E</b><span>сумка, сундуки, прикопы, эвакуация</span></div>
+      <div><b>F</b><span>фонарь ошейника (садится)</span></div>
+      <div><b>TAB / P</b><span>сумка мутаций / пауза</span></div>
+    </div>
+    <p class="help-note">Rage растёт от попаданий и убийств. 50+ — FERAL: скорость, урон, тоннель, агро-HUD. Комбо x5/x10/x20/x30 даёт кислотные надписи и бонусы на арене. Пять минут. Одна арена. Десять перков.</p>
+    <div class="screen-actions"><button class="main-button" id="helpClose" type="button">ПОНЯЛ <b>→</b></button></div>
+  </section>
+
+  <section class="modal hidden" id="perkModal">
+    <div class="modal-kicker">ЭВОЛЮЦИЯ · УРОВЕНЬ <span id="perkLevel">2</span> · ПАКЕТ <span id="perkPack">1</span></div>
+    <h2>КОШАЧЬЯ<br><em>АДАПТАЦИЯ</em></h2>
+    <div class="upgrade-list" id="upgradeList"></div>
+    <div class="pick-note" id="perkNote">ВЫБЕРИ ОДНО УСИЛЕНИЕ</div>
+  </section>
+
+  <section class="screen pause-screen hidden" id="pauseScreen">
+    <div class="screen-head">
+      <span class="eyebrow">VHS · ЗАПИСЬ ПРИОСТАНОВЛЕНА</span>
+      <h2>ПАУЗА</h2>
+      <p id="pauseStats">ВОЛНА 1 · УРОВЕНЬ 1</p>
+    </div>
+    <div class="pause-grid">
+      <div>
+        <h3>МУТАЦИИ</h3>
+        <div id="pauseMutations" class="pause-mutations"></div>
+      </div>
+      <div>
+        <h3>ОПЦИИ</h3>
+        <div class="options">
+          <button class="toggle" id="optFog" type="button">ТУМАН ВОЙНЫ: ВКЛ</button>
+          <button class="toggle" id="optSound" type="button">ЗВУК: ВКЛ</button>
+          <button class="toggle" id="optMuteMusic" type="button">МУЗЫКА: ВКЛ</button>
+        </div>
+      </div>
+    </div>
+    <div class="screen-actions">
+      <button class="main-button" id="pauseResume" type="button">ПРОДОЛЖИТЬ <b>→</b></button>
+      <button class="main-button ghost" id="pauseBag" type="button">СУМКА <b>0</b></button>
+      <button class="main-button ghost" id="pauseRestart" type="button">ЗАНОВО <b>↻</b></button>
+      <button class="main-button ghost" id="pauseMenu" type="button">В МЕНЮ <b>←</b></button>
+    </div>
+  </section>
+
+  <section class="screen end-screen hidden" id="endScreen">
+    <div class="end-kicker" id="endKicker">СМЕНА ОКОНЧЕНА</div>
+    <h2 id="endTitle">Склад выстоял.</h2>
+    <p class="end-sub" id="endSub">ЭВАКУАЦИЯ УСПЕШНА</p>
+    <div class="end-stats" id="endStats"></div>
+    <div class="end-payout" id="endPayout">РЫБКИ: 0</div>
+    <div class="screen-actions">
+      <button class="main-button" id="endAgain" type="button">ЕЩЁ ОДНА СМЕНА <b>↻</b></button>
+      <button class="main-button ghost" id="endMenu" type="button">В МЕНЮ <b>←</b></button>
+    </div>
+  </section>
+
+  <div class="toast hidden" id="toast"></div>
+  <div class="achievement-toast hidden" id="achToast"><span>АЧИВКА</span><b id="achToastName"></b></div>
+
+  <section class="rotate-overlay" id="rotateOverlay">
+    <div class="rotate-card">
+      <span class="eyebrow">VHS · ОШЕЙНИКОВАЯ КАМЕРА</span>
+      <h2>ПОВЕРНИ<br><em>ТЕЛЕФОН</em></h2>
+      <p>Прототип собран для горизонтального экрана. Так видно всю арену, комбо и радар.</p>
+      <button id="rotatePlay" class="main-button ghost" type="button">ИГРАТЬ ВСЁ РАВНО</button>
+    </div>
+  </section>
+</main>
+<script type="module" src="js/main.js?v=20261212-cats"></script>
+</body>
+</html>
